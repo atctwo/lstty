@@ -11,7 +11,17 @@ fn main() {
     // print serial ports
     match available_ports() {
 
-        Ok(ports) => {
+        Ok(mut ports) => {
+            ports.sort_by(|a, b| {
+                fn split(name: &str) -> (&str, Option<u64>) {
+                    let suffix_len = name.chars().rev()
+                        .take_while(|c| c.is_ascii_digit())
+                        .count();
+                    let (prefix, suffix) = name.split_at(name.len() - suffix_len);
+                    (prefix, suffix.parse::<u64>().ok())
+                }
+                split(&a.port_name).cmp(&split(&b.port_name))
+            });
 
             info!("{} serial ports found:", ports.len());
             for port in ports {
